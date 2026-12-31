@@ -41,5 +41,9 @@ public class TransportShip extends myAbstractSpaceship {
 		return this.passengerCapacity;
 	}
 
+	@Override
+	public String toString() {
+		return super.toString() + "\n\tCargoCapacity=" + this.cargoCapacity + "\n\tPassengerCapacity=" + this.passengerCapacity;
+	}
 	
 }
