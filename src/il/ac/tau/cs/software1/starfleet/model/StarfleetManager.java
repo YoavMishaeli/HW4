@@ -8,7 +8,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
+import java.util.TreeSet;
 
 
 public class StarfleetManager {
@@ -76,9 +78,16 @@ public class StarfleetManager {
 	 * Returns a set containing the names of all the fleet's weapons installed on any ship
 	 */
 	public static Set<String> getFleetWeaponNames(Collection<Spaceship> fleet) {
-		// TODO (Question 7): implement
-		return null;
-
+		Set<String> weaponNames = new TreeSet<>();
+		for (Spaceship ship : fleet) {
+			if (ship instanceof myAbstractBattleship) {
+				myAbstractBattleship battleship = (myAbstractBattleship) ship;
+				for (Weapon weapon : battleship.getWeapon()) {
+					weaponNames.add(weapon.getName());
+				}
+			}
+		}
+		return weaponNames;
 	}
 
 	/*
@@ -117,9 +126,22 @@ public class StarfleetManager {
 	 * Ships that have no officers are ignored.
 	 */
 	public static Map<Officer, Spaceship> getHighestRankingOfficerPerShip(Collection<Spaceship> fleet) {
-		// TODO (Question 8): implement
-		return null;
-
+		Map<Officer, Spaceship> highestRankingPerShip = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			Officer highestOfficer = null;
+			for (CrewMember crewMember : ship.getCrewMembers()) {
+				if (crewMember instanceof Officer) {
+					Officer officer = (Officer) crewMember;
+					if (highestOfficer == null || officer.getRank().compareTo(highestOfficer.getRank()) > 0) {
+						highestOfficer = officer;
+					}
+				}
+			}
+			if (highestOfficer != null) {
+				highestRankingPerShip.put(highestOfficer, ship);
+			}
+		}
+		return highestRankingPerShip;
 	}
 
 	/*
@@ -129,8 +151,29 @@ public class StarfleetManager {
 	 * number of occurrences are sorted ascendingly by rank. Ranks that no officer has are not included.
 	 */
 	public static List<Map.Entry<OfficerRank, Integer>> getOfficerRanksSortedByPopularity(Collection<Spaceship> fleet) {
-		// TODO (Question 9): implement
-		return null;
+		Map<OfficerRank, Integer> rankCounts = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			for (CrewMember crewMember : ship.getCrewMembers()) {
+				if (crewMember instanceof Officer) {
+					OfficerRank rank = ((Officer) crewMember).getRank();
+					rankCounts.put(rank, rankCounts.getOrDefault(rank, 0) + 1);
+				}
+			}
+		}
+
+		List<Entry<OfficerRank, Integer>> sortedRanks = new ArrayList<>(rankCounts.entrySet());
+		Collections.sort(sortedRanks, new RankPopularityComparator());
+		return sortedRanks;
 	}
 
+	private static class RankPopularityComparator implements Comparator<Entry<OfficerRank, Integer>> {
+		@Override
+		public int compare(Map.Entry<OfficerRank, Integer> e1, Map.Entry<OfficerRank, Integer> e2) {
+			int countComparison = Integer.compare(e1.getValue(), e2.getValue());
+			if (countComparison != 0) {
+				return countComparison;
+			}
+			return e1.getKey().compareTo(e2.getKey());
+		}
+	}
 }
