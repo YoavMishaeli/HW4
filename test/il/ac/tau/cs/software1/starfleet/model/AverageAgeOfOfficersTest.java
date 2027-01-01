@@ -52,7 +52,12 @@ class AverageAgeOfOfficersTest {
     // TODO (Question 10): replace this test with a test of your own, which fails because of
     // the bug. Give it a name that says what it checks. You may add more than one test.
     @Test
-    void q10_myTest() {
-        fail("Question 10: write a test that catches the bug of getAverageAgeOfFleetOfficers");
+   void q10_nonIntegerAverageAge() {
+        List<Spaceship> fleet = new ArrayList<>();
+        fleet.add(shipWithCrew("USS Test",
+                new Officer("Shontal", 20, 2, OfficerRank.Ensign),
+                new Officer("Michal", 21, 3, OfficerRank.Captain)));
+
+        assertEquals(20.5f, StarfleetManager.getAverageAgeOfFleetOfficers(fleet), 0.001f);
     }
 }
