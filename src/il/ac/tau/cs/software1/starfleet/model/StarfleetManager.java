@@ -1,7 +1,11 @@
 package il.ac.tau.cs.software1.starfleet.model;
 
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,16 +19,42 @@ public class StarfleetManager {
 	 * name
 	 */
 	public static List<String> getShipDescriptionsSortedByFirePowerAndCommissionYear (Collection<Spaceship> fleet) {
-		// TODO (Question 4): implement
-		return null;
+		List<Spaceship> sortedShips = new ArrayList<>(fleet);
+		Collections.sort(sortedShips, new ShipComparator());
+
+		List<String> descriptions = new ArrayList<>();
+		for (Spaceship ship : sortedShips) {
+			descriptions.add(ship.toString());
+		}
+		return descriptions;
+		
+	}
+
+	private static class ShipComparator implements Comparator<Spaceship> {
+		@Override
+		public int compare(Spaceship s1, Spaceship s2) {
+			int firePowerComparison = Integer.compare(s2.getFirePower(), s1.getFirePower());
+			if (firePowerComparison != 0) {
+				return firePowerComparison;
+			}
+			int yearComparison = Integer.compare(s2.getCommissionYear(), s1.getCommissionYear());
+			if (yearComparison != 0) {
+				return yearComparison;
+			}
+			return s1.getName().compareTo(s2.getName());
+		}
 	}
 
 	/**
 	 * Returns a map containing ship type names as keys (the class name) and the number of instances created for each type as values
 	 */
 	public static Map<String, Integer> getInstanceNumberPerClass(Collection<Spaceship> fleet) {
-		// TODO (Question 5): implement
-		return null;
+		Map<String, Integer> instanceCount = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			String className = ship.getClass().getSimpleName();
+			instanceCount.put(className, instanceCount.getOrDefault(className, 0) + 1);
+		}
+		return instanceCount;
 
 	}
 
@@ -33,8 +63,11 @@ public class StarfleetManager {
 	 * Returns the total annual maintenance cost of the fleet (which is the sum of maintenance costs of all the fleet's ships)
 	 */
 	public static int getTotalMaintenanceCost (Collection<Spaceship> fleet) {
-		// TODO (Question 6): implement
-		return 0;
+		int totalCost = 0;
+		for (Spaceship ship : fleet) {
+			totalCost += ship.getAnnualMaintenanceCost();
+		}
+		return totalCost;
 
 	}
 
